@@ -1,18 +1,18 @@
 import React, { useState, useRef } from 'react';
 import { Lock, User, ArrowRight, Loader2, AlertCircle } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
-import RecaptchaWidget from '../components/RecaptchaWidget';
+import TurnstileWidget from '../components/TurnstileWidget';
 
-const RECAPTCHA_SITE_KEY = import.meta.env.VITE_RECAPTCHA_SITE_KEY || '';
+const TURNSTILE_SITE_KEY = import.meta.env.VITE_TURNSTILE_SITE_KEY || '';
 
 export default function LoginPage() {
   const { login } = useAuth();
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
-  const [recaptchaToken, setRecaptchaToken] = useState('');
+  const [turnstileToken, setTurnstileToken] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
-  const recaptchaRef = useRef(null);
+  const turnstileRef = useRef(null);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -21,8 +21,8 @@ export default function LoginPage() {
       return;
     }
 
-    if (RECAPTCHA_SITE_KEY && !recaptchaToken) {
-      setError('Please complete the reCAPTCHA verification.');
+    if (TURNSTILE_SITE_KEY && !turnstileToken) {
+      setError('Please complete the Cloudflare verification.');
       return;
     }
 
@@ -30,11 +30,11 @@ export default function LoginPage() {
     setError('');
 
     try {
-      await login(username.trim(), password, RECAPTCHA_SITE_KEY ? recaptchaToken : undefined);
+      await login(username.trim(), password, TURNSTILE_SITE_KEY ? turnstileToken : undefined);
     } catch (err) {
       setError(err.message || 'Login failed. Please verify credentials.');
-      setRecaptchaToken('');
-      recaptchaRef.current?.reset();
+      setTurnstileToken('');
+      turnstileRef.current?.reset();
     } finally {
       setLoading(false);
     }
@@ -103,14 +103,14 @@ export default function LoginPage() {
             </div>
           </div>
 
-          {RECAPTCHA_SITE_KEY && (
+          {TURNSTILE_SITE_KEY && (
             <div className="pt-1">
-              <RecaptchaWidget
-                ref={recaptchaRef}
-                siteKey={RECAPTCHA_SITE_KEY}
+              <TurnstileWidget
+                ref={turnstileRef}
+                siteKey={TURNSTILE_SITE_KEY}
                 theme="light"
-                onChange={(token) => setRecaptchaToken(token)}
-                onExpired={() => setRecaptchaToken('')}
+                onChange={(token) => setTurnstileToken(token)}
+                onExpired={() => setTurnstileToken('')}
               />
             </div>
           )}
