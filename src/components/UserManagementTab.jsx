@@ -9,7 +9,7 @@ import { API_ENDPOINTS } from '../config/api';
 import { useAuth } from '../context/AuthContext';
 
 export default function UserManagementTab() {
-  const { user: currentUser, token, isAdmin, logout } = useAuth();
+  const { user: currentUser, isAdmin, authFetch } = useAuth();
   const [usersList, setUsersList] = useState([]);
   const [loading, setLoading] = useState(true);
   const [statusMsg, setStatusMsg] = useState({ type: '', text: '' });
@@ -66,20 +66,13 @@ export default function UserManagementTab() {
   const fetchUsers = async () => {
     setLoading(true);
     try {
-      const res = await fetch(API_ENDPOINTS.QR_USERS, {
-        credentials: 'include',
-        headers: {
-          'Content-Type': 'application/json',
-          ...(token ? { 'Authorization': `Bearer ${token}` } : {}),
-        },
+      const res = await authFetch(API_ENDPOINTS.QR_USERS, {
+        headers: { 'Content-Type': 'application/json' },
       });
 
       const json = await res.json();
       if (res.status === 401) {
-        setStatusMsg({ 
-          type: 'error', 
-          text: 'Session expired or missing authorization token. Please log out and sign in again.' 
-        });
+        return;
       } else if (json.success) {
         setUsersList(json.data || []);
       } else {
@@ -110,13 +103,9 @@ export default function UserManagementTab() {
     setStatusMsg({ type: 'info', text: 'Creating new QR user...' });
 
     try {
-      const res = await fetch(API_ENDPOINTS.QR_USERS, {
+      const res = await authFetch(API_ENDPOINTS.QR_USERS, {
         method: 'POST',
-        credentials: 'include',
-        headers: {
-          'Content-Type': 'application/json',
-          ...(token ? { 'Authorization': `Bearer ${token}` } : {}),
-        },
+        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(formData),
       });
 
@@ -169,13 +158,9 @@ export default function UserManagementTab() {
       onConfirm: async () => {
         setConfirmModal((prev) => ({ ...prev, isOpen: false }));
         try {
-          const res = await fetch(API_ENDPOINTS.QR_USER_BY_ID(userToDelete._id), {
+          const res = await authFetch(API_ENDPOINTS.QR_USER_BY_ID(userToDelete._id), {
             method: 'DELETE',
-            credentials: 'include',
-            headers: {
-              'Content-Type': 'application/json',
-              ...(token ? { 'Authorization': `Bearer ${token}` } : {}),
-            },
+            headers: { 'Content-Type': 'application/json' },
           });
 
           const json = await res.json();
@@ -212,13 +197,9 @@ export default function UserManagementTab() {
       if (editForm.password.trim()) {
         payload.password = editForm.password.trim();
       }
-      const res = await fetch(API_ENDPOINTS.QR_USER_BY_ID(editingUser._id), {
+      const res = await authFetch(API_ENDPOINTS.QR_USER_BY_ID(editingUser._id), {
         method: 'PUT',
-        credentials: 'include',
-        headers: {
-          'Content-Type': 'application/json',
-          ...(token ? { 'Authorization': `Bearer ${token}` } : {}),
-        },
+        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(payload),
       });
       const json = await res.json();

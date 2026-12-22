@@ -10,7 +10,7 @@ import { API_ENDPOINTS, getScanUrl } from '../config/api';
 import { useAuth } from '../context/AuthContext';
 
 export default function SimpleGeneratorTab({ onGoToManage }) {
-  const { user, token } = useAuth();
+  const { user, authFetch } = useAuth();
   const [isGenerating, setIsGenerating] = useState(false);
   const [generatedQR, setGeneratedQR] = useState(null);
   const [uploadingDoc, setUploadingDoc] = useState(false);
@@ -26,12 +26,9 @@ export default function SimpleGeneratorTab({ onGoToManage }) {
     setStatusMsg({ type: '', text: '' });
 
     try {
-      const res = await fetch(API_ENDPOINTS.QR_CODES, {
+      const res = await authFetch(API_ENDPOINTS.QR_CODES, {
         method: 'POST',
-        headers: { 
-          'Content-Type': 'application/json',
-          ...(token ? { 'Authorization': `Bearer ${token}` } : {}),
-        },
+        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           createdByName: user?.name || user?.username || 'Admin',
           createdBy: user?._id,
@@ -104,13 +101,13 @@ export default function SimpleGeneratorTab({ onGoToManage }) {
     }
 
     setUploadingDoc(true);
-    setStatusMsg({ type: 'info', text: 'Uploading document to MongoDB GridFS...' });
+    setStatusMsg({ type: 'info', text: 'Uploading document...' });
 
     const formData = new FormData();
     formData.append('file', file);
 
     try {
-      const res = await fetch(API_ENDPOINTS.QR_CODE_ATTACHMENTS(generatedQR.codeId), {
+      const res = await authFetch(API_ENDPOINTS.QR_CODE_ATTACHMENTS(generatedQR.codeId), {
         method: 'POST',
         body: formData,
       });

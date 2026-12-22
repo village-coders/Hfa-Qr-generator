@@ -8,8 +8,10 @@ import {
 } from 'lucide-react';
 import confetti from 'canvas-confetti';
 import { API_ENDPOINTS, getScanUrl } from '../config/api';
+import { useAuth } from '../context/AuthContext';
 
 export default function ManageListTab({ onGoToGenerate }) {
+  const { authFetch } = useAuth();
   const [qrList, setQrList] = useState([]);
   const [loading, setLoading] = useState(true);
   const [statusMsg, setStatusMsg] = useState({ type: '', text: '' });
@@ -28,7 +30,7 @@ export default function ManageListTab({ onGoToGenerate }) {
   const fetchQRCodes = async () => {
     setLoading(true);
     try {
-      const res = await fetch(API_ENDPOINTS.QR_CODES);
+      const res = await authFetch(API_ENDPOINTS.QR_CODES);
       const json = await res.json();
       if (json.success) {
         setQrList(json.data || []);
@@ -139,7 +141,7 @@ export default function ManageListTab({ onGoToGenerate }) {
     formData.append('file', file);
 
     try {
-      const res = await fetch(API_ENDPOINTS.QR_CODE_ATTACHMENTS(selectedQRForChange.codeId), {
+      const res = await authFetch(API_ENDPOINTS.QR_CODE_ATTACHMENTS(selectedQRForChange.codeId), {
         method: 'POST',
         body: formData,
       });
@@ -175,7 +177,7 @@ export default function ManageListTab({ onGoToGenerate }) {
 
     setDeletingQR(true);
     try {
-      const res = await fetch(API_ENDPOINTS.QR_CODE_BY_ID(deleteTargetCodeId), {
+      const res = await authFetch(API_ENDPOINTS.QR_CODE_BY_ID(deleteTargetCodeId), {
         method: 'DELETE',
       });
       const json = await res.json();

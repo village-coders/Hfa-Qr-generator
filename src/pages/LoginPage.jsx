@@ -6,7 +6,7 @@ import TurnstileWidget from '../components/TurnstileWidget';
 const TURNSTILE_SITE_KEY = import.meta.env.VITE_TURNSTILE_SITE_KEY || '';
 
 export default function LoginPage() {
-  const { login } = useAuth();
+  const { login, sessionMessage, clearSessionMessage } = useAuth();
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
   const [turnstileToken, setTurnstileToken] = useState('');
@@ -28,6 +28,7 @@ export default function LoginPage() {
 
     setLoading(true);
     setError('');
+    clearSessionMessage?.();
 
     try {
       await login(username.trim(), password, TURNSTILE_SITE_KEY ? turnstileToken : undefined);
@@ -57,6 +58,14 @@ export default function LoginPage() {
           <h1 className="text-2xl font-extrabold text-slate-900">HFA QR Portal</h1>
           <p className="text-sm text-slate-500 mt-1">Sign in to manage and generate HFA QR codes</p>
         </div>
+
+        {/* Session Expired Notice */}
+        {!error && sessionMessage && (
+          <div className="mb-6 p-3.5 bg-amber-50 border border-amber-200 rounded-2xl text-amber-800 text-xs sm:text-sm flex items-center gap-2.5">
+            <AlertCircle className="w-4 h-4 flex-shrink-0 text-amber-600" />
+            <span>{sessionMessage}</span>
+          </div>
+        )}
 
         {/* Error Message */}
         {error && (
